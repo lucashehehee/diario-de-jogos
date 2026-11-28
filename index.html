@@ -209,6 +209,15 @@ function openSheet(g){
   veil.append(sheet);document.body.append(veil);if(isNew)title.focus();
 }
 
+/* ---- entrega de arquivos (app Android usa a folha de compartilhamento) ---- */
+const isNative=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+async function nativeShare(blob,filename){
+  const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(blob)});
+  const P=Capacitor.Plugins;
+  const w=await P.Filesystem.writeFile({path:filename,data:b64,directory:'CACHE'});
+  await P.Share.share({title:filename,files:[w.uri]});
+}
+
 /* ---- imagem para story ---- */
 function domColor(img){
   const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.drawImage(img,0,0,32,32);
@@ -253,17 +262,20 @@ async function storyFor(g){
   const veil=el('div',{class:'veil',style:'align-items:center',onclick:e=>{if(e.target===veil)veil.remove()}});
   const im=el('img',{alt:'Prévia do story',src:URL.createObjectURL(blob),style:'max-height:70vh;max-width:90%;border-radius:10px;display:block'});
   const slug=(g.title||'jogo').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-  const canShare=navigator.canShare&&navigator.canShare({files:[file]});
-  const share=canShare&&el('button',{class:'btn primary',type:'button',text:'Compartilhar',onclick:async()=>{try{await navigator.share({files:[file]})}catch(e){}}});
-  const save=el('button',{class:canShare?'btn':'btn primary',type:'button',text:'Salvar imagem',onclick:()=>{const a=el('a',{href:im.src,download:'story-'+slug+'.png'});document.body.append(a);a.click();a.remove()}});
-  veil.append(el('div',{style:'display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;padding-bottom:env(safe-area-inset-bottom,0px)'},im,el('div',{class:'row',style:'flex:none;justify-content:center'},el('button',{class:'btn',type:'button',text:'Fechar',onclick:()=>veil.remove()}),save,share||null)));
+  const native=isNative();
+  const canShare=native||(navigator.canShare&&navigator.canShare({files:[file]}));
+  const share=canShare&&el('button',{class:'btn primary',type:'button',text:'Compartilhar ou salvar',onclick:async()=>{try{if(native)await nativeShare(blob,'story-'+slug+'.png');else await navigator.share({files:[file]})}catch(e){if(!/cancel|abort/i.test(String(e&&(e.message||e.name))))toast('Não consegui compartilhar')}}});
+  const save=!native&&el('button',{class:canShare?'btn':'btn primary',type:'button',text:'Salvar imagem',onclick:()=>{const a=el('a',{href:im.src,download:'story-'+slug+'.png'});document.body.append(a);a.click();a.remove()}});
+  veil.append(el('div',{style:'display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;padding-bottom:env(safe-area-inset-bottom,0px)'},im,el('div',{class:'row',style:'flex:none;justify-content:center'},el('button',{class:'btn',type:'button',text:'Fechar',onclick:()=>veil.remove()}),save||null,share||null)));
   document.body.append(veil);
 }
 
 /* ---- backup ---- */
-$('#bkp').onclick=()=>{
+$('#bkp').onclick=async()=>{
   const b=new Blob([JSON.stringify(games,null,2)],{type:'application/json'});
-  const a=el('a',{href:URL.createObjectURL(b),download:'diario-de-jogos-'+new Date().toISOString().slice(0,10)+'.json'});
+  const name='diario-de-jogos-'+new Date().toISOString().slice(0,10)+'.json';
+  if(isNative()){try{await nativeShare(b,name)}catch(e){toast('Não consegui exportar')}return}
+  const a=el('a',{href:URL.createObjectURL(b),download:name});
   document.body.append(a);a.click();a.remove();
 };
 $('#imp').onclick=()=>$('#impf').click();
@@ -283,7 +295,7 @@ $('#add').onclick=()=>openSheet();
 ['q','ord','st'].forEach(i=>$('#'+i).addEventListener('input',render));
 loadGames().then(a=>{games=a;loaded=true;render()});
 render();
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&!isNative())addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
