@@ -136,10 +136,10 @@ function render(){
 
 /* ---- imagens ---- */
 async function shrink(blob){
-  const bmp=await createImageBitmap(blob);const W=420,s=Math.min(1,W/bmp.width);
+  const bmp=await createImageBitmap(blob);const W=900,s=Math.min(1,W/bmp.width);
   const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
   c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
-  return c.toDataURL('image/jpeg',.85);
+  return c.toDataURL('image/jpeg',.9);
 }
 async function urlToCover(url){
   // No app Android, o plugin nativo baixa a imagem sem a restrição de CORS do navegador.
