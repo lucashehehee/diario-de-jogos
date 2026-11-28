@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Diário de Jogos</title>
+<meta name="theme-color" content="#12141b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{
+  --bg:#f2f3f7; --surface:#ffffff; --ink:#171a24; --muted:#6a7080; --line:#dfe2ea;
+  --accent:#e8590c; --accent-ink:#ffffff; --star:#f08c00; --bad:#c92a2a;
+  --font-display:'Space Grotesk',system-ui,sans-serif; --font-body:'Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#12141b; --surface:#1b1e28; --ink:#eceef4; --muted:#9097a8; --line:#2b2f3d;
+  --accent:#ff8a3d; --accent-ink:#1a1206; --star:#ffb347; --bad:#ff8787; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.45;
+  padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) 5rem max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:720px;margin:0 auto}
+header{position:sticky;top:0;z-index:20;background:var(--bg);padding-block:14px 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-family:var(--font-display);font-size:1.6rem;line-height:1.1;margin:0}
+.sub{color:var(--muted);font-size:.85rem;margin-top:2px;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 14px;font-weight:500}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+.btn.danger{color:var(--bad)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;padding-block:6px 14px}
+.tools input,.tools select{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+.tools input{flex:1 1 160px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 10px}
+.card{background:none;border:0;padding:0;text-align:left;display:flex;flex-direction:column;gap:6px;min-width:0}
+.cover{aspect-ratio:3/4;border-radius:6px;overflow:hidden;background:var(--surface);border:1px solid var(--line);position:relative;display:grid;place-items:center}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover .ph{font-family:var(--font-display);font-weight:700;font-size:2.2rem;color:#fff;width:100%;height:100%;display:grid;place-items:center}
+.badge{position:absolute;left:6px;bottom:6px;font-size:.68rem;font-weight:600;padding:2px 7px;border-radius:99px;background:rgba(0,0,0,.72);color:#fff}
+.t{font-weight:600;font-size:.85rem;line-height:1.25;overflow-wrap:anywhere}
+.stars{color:var(--star);letter-spacing:1px;font-size:.85rem;white-space:nowrap}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:28px 18px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-family:var(--font-display);font-size:1.15rem;margin-bottom:4px}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:25;border-radius:99px;padding:14px 20px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);width:100%;max-width:560px;max-height:94%;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet h2{font-family:var(--font-display);margin:0 0 12px;font-size:1.25rem}
+.f{display:flex;flex-direction:column;gap:5px;margin-bottom:13px;min-width:0}
+.f>label,.lbl{font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.f input,.f textarea,.f select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
+.f textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 12px;font-size:.85rem}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+.rate{display:flex;align-items:center;gap:10px}
+.rstars{display:inline-flex;font-size:2rem;line-height:1;color:var(--line);cursor:pointer;user-select:none;touch-action:manipulation}
+.rstars span{position:relative;width:1.15em;text-align:center}
+.rstars span.on{color:var(--star)}
+.rstars span.half::before{content:"★";position:absolute;left:0;width:50%;overflow:hidden;color:var(--star);text-align:left;padding-left:.075em}
+.sug{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:6px}
+.sug button{display:flex;gap:10px;align-items:center;text-align:left;background:var(--bg);border:0;border-bottom:1px solid var(--line);padding:8px 10px}
+.sug button:last-child{border-bottom:0}
+.sug img,.sug .nopic{width:36px;height:48px;object-fit:cover;border-radius:4px;flex:none;background:var(--line)}
+.sug small{color:var(--muted);display:block}
+.cvrow{display:flex;gap:12px;align-items:center}
+.cvrow .cover{width:78px;flex:none}
+.actions{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:6px}
+.note{color:var(--muted);font-size:.8rem}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;z-index:60;font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>Diário de Jogos</h1><div class="sub" id="sub">carregando…</div></div>
+  </header>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Buscar nos meus jogos" aria-label="Buscar nos meus jogos">
+    <select id="ord" aria-label="Ordenar"><option value="fin">Mais recentes</option><option value="nota">Maior nota</option><option value="az">A–Z</option></select>
+    <select id="st" aria-label="Filtrar status"><option value="">Todos</option><option>Zerado</option><option>Jogando</option><option>Abandonado</option><option>Quero jogar</option></select>
+  </div>
+  <main id="list"></main>
+  <div class="foot">
+    <button class="btn" id="bkp">Exportar backup</button>
+    <button class="btn" id="imp">Importar backup</button>
+    <input type="file" id="impf" accept="application/json,.json" hidden>
+  </div>
+</div>
+<button class="btn primary fab" id="add">+ Registrar jogo</button>
+
+<script>
+const RAWG_KEY='e945bf5902734159a6106a8278c383dc';
+const PLATS=['PC','PS5','PS4','PS3','Xbox','Switch','Android','Outro'];
+const STAT=['Zerado','Jogando','Abandonado','Quero jogar'];
+let games=[],loaded=false;
+const $=s=>document.querySelector(s);
+const el=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p)){if(a==='class')e.className=v;else if(a==='text')e.textContent=v;else if(a.startsWith('on'))e.addEventListener(a.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(a,v===true?'':v)}k.flat().forEach(c=>c!=null&&e.append(c));return e};
+const stars=r=>{r=+r||0;let s='';for(let i=1;i<=5;i++)s+=r>=i?'★':r>=i-.5?'½':'☆';return s};
+const hue=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))%360;return h};
+function toast(m){const t=el('div',{class:'toast',text:m});document.body.append(t);setTimeout(()=>t.remove(),2400)}
+
+/* ---- armazenamento local (IndexedDB) ---- */
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('diario-de-jogos',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function loadGames(){try{const d=await idb();return await new Promise((ok,no)=>{const q=d.transaction('kv').objectStore('kv').get('games');q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>no(q.error)})}catch(e){try{return JSON.parse(localStorage.getItem('games')||'[]')}catch(x){return[]}}}
+async function saveGames(){try{const d=await idb();await new Promise((ok,no)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(games,'games');t.oncomplete=ok;t.onerror=()=>no(t.error)})}catch(e){try{localStorage.setItem('games',JSON.stringify(games))}catch(x){toast('Não consegui salvar no aparelho')}}}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+function coverEl(g){
+  const c=el('div',{class:'cover'});
+  if(g.cover)c.append(el('img',{src:g.cover,alt:'Capa de '+g.title,loading:'lazy'}));
+  else{const p=el('div',{class:'ph',text:(g.title||'?').trim().charAt(0).toUpperCase()});p.style.background=`hsl(${hue(g.title||'')} 38% 34%)`;c.append(p)}
+  if(g.status&&g.status!=='Zerado')c.append(el('span',{class:'badge',text:g.status}));
+  return c;
+}
+function render(){
+  const q=$('#q').value.trim().toLowerCase(),st=$('#st').value,o=$('#ord').value;
+  let a=games.filter(g=>(!st||g.status===st)&&(!q||(g.title||'').toLowerCase().includes(q)||(g.review||'').toLowerCase().includes(q)));
+  a.sort((x,y)=>o==='az'?x.title.localeCompare(y.title,'pt'):o==='nota'?(y.rating||0)-(x.rating||0):((y.finished||'')+(y.createdAt||'')).localeCompare((x.finished||'')+(x.createdAt||'')));
+  const done=games.filter(g=>g.status==='Zerado').length,yr=new Date().getFullYear();
+  const ty=games.filter(g=>g.status==='Zerado'&&(g.finished||'').startsWith(yr)).length;
+  $('#sub').textContent=loaded?`${done} zerados · ${ty} em ${yr}`:'carregando…';
+  const L=$('#list');L.replaceChildren();
+  if(loaded&&!games.length){L.append(el('div',{class:'empty'},el('b',{text:'Nenhum jogo registrado ainda'}),'Toque em “Registrar jogo” para começar, ou importe o backup da versão anterior.'));return}
+  if(!a.length){L.append(el('div',{class:'empty',text:'Nada encontrado com esse filtro.'}));return}
+  const g=el('div',{class:'grid'});
+  a.forEach(x=>g.append(el('button',{class:'card',onclick:()=>openSheet(x)},coverEl(x),el('div',{class:'t',text:x.title}),x.rating?el('div',{class:'stars',text:stars(x.rating)}):null)));
+  L.append(g);
+}
+
+/* ---- imagens ---- */
+async function shrink(blob){
+  const bmp=await createImageBitmap(blob);const W=420,s=Math.min(1,W/bmp.width);
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',.85);
+}
+async function urlToCover(url){const r=await fetch(url,{mode:'cors'});if(!r.ok)throw new Error('http '+r.status);return shrink(await r.blob())}
+
+/* ---- busca RAWG ---- */
+async function rawgSearch(q){
+  const r=await fetch('https://api.rawg.io/api/games?key='+RAWG_KEY+'&search='+encodeURIComponent(q)+'&page_size=8&search_precise=true');
+  if(!r.ok)throw new Error('RAWG '+r.status);
+  return (await r.json()).results||[];
+}
+
+function openSheet(g){
+  const isNew=!g;
+  const d=Object.assign({title:'',year:'',platform:'PC',status:'Zerado',rating:0,finished:new Date().toISOString().slice(0,10),review:'',cover:null},g||{});
+  let cover=d.cover;
+  const veil=el('div',{class:'veil',onclick:e=>{if(e.target===veil)veil.remove()}});
+  const sheet=el('div',{class:'sheet',role:'dialog','aria-label':isNew?'Registrar jogo':'Editar jogo'});
+  const title=el('input',{id:'f-title',value:d.title,placeholder:'Ex.: Hollow Knight',autocomplete:'off'});
+  const year=el('input',{id:'f-year',type:'number',inputmode:'numeric',placeholder:'Ano',value:d.year||''});
+  const sugBox=el('div');
+  let plat=d.platform,stat=d.status,rating=+d.rating||0;
+  const cvWrap=el('div',{class:'cvrow'});
+  const drawCv=()=>{cvWrap.replaceChildren(coverEl({title:title.value||'?',cover}),el('div',{},
+    el('label',{class:'btn',for:'f-cv',text:cover?'Trocar capa':'Escolher da galeria'}),el('div',{class:'note',text:'Ou busque o jogo acima para trazer a capa.'})))};
+  const find=el('button',{class:'btn',type:'button',text:'Buscar jogo e capa',onclick:async()=>{
+    const t=title.value.trim();if(!t){title.focus();return}
+    find.disabled=true;find.textContent='Buscando…';sugBox.replaceChildren();
+    try{
+      const res=await rawgSearch(t);
+      if(!res.length)sugBox.append(el('div',{class:'note',text:'Nada encontrado. Use o nome como digitou.'}));
+      else sugBox.append(el('div',{class:'sug'},res.map(s=>el('button',{type:'button',onclick:async()=>{
+        title.value=s.name;year.value=s.released?s.released.slice(0,4):'';sugBox.replaceChildren();
+        if(s.background_image){try{cover=await urlToCover(s.background_image);}catch(e){toast('Não consegui baixar a capa. Escolha da galeria.')}}
+        drawCv();
+      }},s.background_image?el('img',{src:s.background_image,alt:''}):el('span',{class:'nopic'}),el('span',{},s.name,el('small',{text:[s.released&&s.released.slice(0,4),(s.platforms||[]).slice(0,3).map(p=>p.platform.name).join(', ')].filter(Boolean).join(' · ')}))))));
+    }catch(e){sugBox.append(el('div',{class:'note',text:navigator.onLine?'A busca falhou. Tente de novo ou preencha à mão.':'Sem internet. Preencha à mão.'}))}
+    find.disabled=false;find.textContent='Buscar jogo e capa';
+  }});
+  const mkChips=(arr,get,set)=>{const w=el('div',{class:'chips'});const draw=()=>{w.replaceChildren(...arr.map(v=>el('button',{type:'button',class:'chip','aria-pressed':String(get()===v),text:v,onclick:()=>{set(v);draw()}})))};draw();return w};
+  const rl=el('span',{class:'note'});
+  const rs=el('div',{class:'rstars',role:'slider','aria-label':'Nota','aria-valuemin':0,'aria-valuemax':5,'aria-valuenow':rating,tabindex:0});
+  const drawR=()=>{rs.replaceChildren(...[1,2,3,4,5].map(i=>el('span',{class:rating>=i?'on':rating>=i-.5?'half':'',text:'★'})));rl.textContent=rating?rating.toFixed(1).replace('.',',')+' de 5':'sem nota';rs.setAttribute('aria-valuenow',rating)};
+  rs.addEventListener('click',e=>{const sp=[...rs.children].findIndex(c=>c.contains(e.target)||c===e.target);if(sp<0)return;const b=rs.children[sp].getBoundingClientRect();const v=sp+((e.clientX-b.left)<b.width/2?.5:1);rating=rating===v?0:v;drawR()});
+  rs.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){rating=Math.min(5,rating+.5);drawR()}if(e.key==='ArrowLeft'){rating=Math.max(0,rating-.5);drawR()}});
+  drawR();
+  const fin=el('input',{id:'f-fin',type:'date',value:d.finished||''});
+  const rev=el('textarea',{id:'f-rev',placeholder:'O que você achou? Pode ser curto.'});rev.value=d.review||'';
+  const cvIn=el('input',{id:'f-cv',type:'file',accept:'image/*',hidden:true,onchange:async e=>{const f=e.target.files[0];if(!f)return;try{cover=await shrink(f)}catch(x){toast('Imagem inválida')}drawCv()}});
+  drawCv();
+  const save=el('button',{class:'btn primary',type:'button',text:'Salvar',onclick:async()=>{
+    const t=title.value.trim();if(!t){title.focus();return}
+    const data={title:t,year:year.value?+year.value:null,platform:plat,status:stat,rating,finished:fin.value||'',review:rev.value.trim(),cover,createdAt:d.createdAt||new Date().toISOString()};
+    if(isNew)games.push({id:crypto.randomUUID(),...data});else Object.assign(g,data);
+    await saveGames();render();veil.remove();toast('Salvo');
+  }});
+  const del=!isNew&&el('button',{class:'btn danger',type:'button',text:'Excluir',onclick:()=>{
+    del.textContent='Toque de novo para excluir';del.onclick=async()=>{games=games.filter(x=>x.id!==g.id);await saveGames();render();veil.remove();toast('Excluído')}}});
+  sheet.append(el('h2',{text:isNew?'Registrar jogo':'Editar registro'}),
+    el('div',{class:'f'},el('label',{for:'f-title',text:'Jogo'}),title,find,sugBox),
+    el('div',{class:'row'},el('div',{class:'f'},el('label',{for:'f-year',text:'Ano'}),year),el('div',{class:'f'},el('label',{for:'f-fin',text:'Data que terminou'}),fin)),
+    el('div',{class:'f'},el('span',{class:'lbl',text:'Plataforma'}),mkChips(PLATS,()=>plat,v=>plat=v)),
+    el('div',{class:'f'},el('span',{class:'lbl',text:'Status'}),mkChips(STAT,()=>stat,v=>stat=v)),
+    el('div',{class:'f'},el('span',{class:'lbl',text:'Nota'}),el('div',{class:'rate'},rs,rl)),
+    el('div',{class:'f'},el('label',{for:'f-rev',text:'Mini crítica'}),rev),
+    el('div',{class:'f'},el('span',{class:'lbl',text:'Capa'}),cvWrap,cvIn),
+    el('div',{class:'f'},el('button',{class:'btn',type:'button',text:'Gerar imagem para o story',onclick:()=>{const t=title.value.trim();if(!t){title.focus();return}storyFor({title:t,rating,cover})}})),
+    el('div',{class:'actions'},del||el('span'),el('div',{class:'row',style:'flex:none'},el('button',{class:'btn',type:'button',text:'Cancelar',onclick:()=>veil.remove()}),save))
+  );
+  veil.append(sheet);document.body.append(veil);if(isNew)title.focus();
+}
+
+/* ---- imagem para story ---- */
+function domColor(img){
+  const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.drawImage(img,0,0,32,32);
+  const d=x.getImageData(0,0,32,32).data;let r=0,g=0,b=0,w=0;
+  for(let i=0;i<d.length;i+=4){const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]);const wt=.15+(mx-mn)/255;r+=d[i]*wt;g+=d[i+1]*wt;b+=d[i+2]*wt;w+=wt}
+  return [r/w,g/w,b/w];
+}
+function toHsl([r,g,b]){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0,s=0;
+  if(d){s=d/(1-Math.abs(2*l-1));h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h=(h*60+360)%360}return[h,s,l]}
+async function makeStory(g){
+  try{await document.fonts.load('700 80px "Space Grotesk"')}catch(e){}
+  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  let img=null;if(g.cover){img=new Image();img.src=g.cover;await img.decode()}
+  let h=hue(g.title),s=.35;
+  if(img){const [hh,ss]=toHsl(domColor(img));h=hh;s=Math.min(.75,Math.max(.25,ss))}
+  const gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,`hsl(${h} ${s*100}% 20%)`);gr.addColorStop(1,`hsl(${h} ${s*100}% 7%)`);
+  x.fillStyle=gr;x.fillRect(0,0,W,H);
+  const cw=720,ch=960,cx=(W-cw)/2,cy=300;
+  x.save();x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=60;x.shadowOffsetY=24;x.fillStyle='#000';x.fillRect(cx,cy,cw,ch);x.restore();
+  if(img){const sc=Math.max(cw/img.width,ch/img.height),dw=img.width*sc,dh=img.height*sc;
+    x.save();x.beginPath();x.rect(cx,cy,cw,ch);x.clip();x.drawImage(img,cx+(cw-dw)/2,cy+(ch-dh)/2,dw,dh);x.restore()}
+  else{x.fillStyle=`hsl(${h} 38% 34%)`;x.fillRect(cx,cy,cw,ch);x.fillStyle='#fff';x.font='700 360px "Space Grotesk",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText((g.title||'?').charAt(0).toUpperCase(),W/2,cy+ch/2)}
+  x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#fff';
+  let fs=84,lines=[];const words=(g.title||'').split(/\s+/);
+  const wrap=()=>{lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(x.measureText(t).width>880&&cur){lines.push(cur);cur=w}else cur=t}lines.push(cur)};
+  x.font=`700 ${fs}px "Space Grotesk",sans-serif`;wrap();
+  while(lines.length>2&&fs>56){fs-=6;x.font=`700 ${fs}px "Space Grotesk",sans-serif`;wrap()}
+  let y=cy+ch+120;lines.slice(0,3).forEach(l=>{x.fillText(l,W/2,y);y+=fs*1.15});
+  const r=+g.rating||0;
+  if(r){y+=50;x.font='130px sans-serif';const slot=140,start=W/2-slot*2.5;
+    for(let i=0;i<5;i++){const sx=start+slot*i+slot/2;
+      x.fillStyle='rgba(255,255,255,.22)';x.fillText('★',sx,y);
+      const full=r>=i+1,half=!full&&r>=i+.5;
+      if(full||half){x.save();if(half){x.beginPath();x.rect(sx-slot/2,y-140,slot/2,180);x.clip()}x.fillStyle='#ffb347';x.fillText('★',sx,y);x.restore()}}}
+  return c;
+}
+async function storyFor(g){
+  toast('Montando imagem…');
+  let c;try{c=await makeStory(g)}catch(e){toast('Não consegui montar a imagem');return}
+  const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));
+  const file=new File([blob],'story.png',{type:'image/png'});
+  const veil=el('div',{class:'veil',style:'align-items:center',onclick:e=>{if(e.target===veil)veil.remove()}});
+  const im=el('img',{alt:'Prévia do story',src:URL.createObjectURL(blob),style:'max-height:70vh;max-width:90%;border-radius:10px;display:block'});
+  const slug=(g.title||'jogo').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const canShare=navigator.canShare&&navigator.canShare({files:[file]});
+  const share=canShare&&el('button',{class:'btn primary',type:'button',text:'Compartilhar',onclick:async()=>{try{await navigator.share({files:[file]})}catch(e){}}});
+  const save=el('button',{class:canShare?'btn':'btn primary',type:'button',text:'Salvar imagem',onclick:()=>{const a=el('a',{href:im.src,download:'story-'+slug+'.png'});document.body.append(a);a.click();a.remove()}});
+  veil.append(el('div',{style:'display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;padding-bottom:env(safe-area-inset-bottom,0px)'},im,el('div',{class:'row',style:'flex:none;justify-content:center'},el('button',{class:'btn',type:'button',text:'Fechar',onclick:()=>veil.remove()}),save,share||null)));
+  document.body.append(veil);
+}
+
+/* ---- backup ---- */
+$('#bkp').onclick=()=>{
+  const b=new Blob([JSON.stringify(games,null,2)],{type:'application/json'});
+  const a=el('a',{href:URL.createObjectURL(b),download:'diario-de-jogos-'+new Date().toISOString().slice(0,10)+'.json'});
+  document.body.append(a);a.click();a.remove();
+};
+$('#imp').onclick=()=>$('#impf').click();
+$('#impf').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const arr=JSON.parse(await f.text());if(!Array.isArray(arr))throw 0;
+    let n=0;const have=new Set(games.map(g=>(g.title||'').toLowerCase()+'|'+(g.finished||'')));
+    for(const o of arr){if(!o||!o.title)continue;const k=o.title.toLowerCase()+'|'+(o.finished||'');if(have.has(k))continue;have.add(k);
+      games.push({id:crypto.randomUUID(),title:o.title,year:o.year||null,platform:o.platform||'PC',status:o.status||'Zerado',rating:+o.rating||0,finished:o.finished||'',review:o.review||'',cover:o.cover||null,createdAt:o.createdAt||new Date().toISOString()});n++}
+    await saveGames();render();toast(n+' jogos importados');
+  }catch(x){toast('Arquivo de backup inválido')}
+  e.target.value='';
+};
+
+$('#add').onclick=()=>openSheet();
+['q','ord','st'].forEach(i=>$('#'+i).addEventListener('input',render));
+loadGames().then(a=>{games=a;loaded=true;render()});
+render();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
