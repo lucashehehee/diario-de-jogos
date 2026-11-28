@@ -70,6 +70,7 @@ button{cursor:pointer}
 .sug small{color:var(--muted);display:block}
 .cvrow{display:flex;gap:12px;align-items:center}
 .cvrow .cover{width:78px;flex:none}
+.cvrow label.btn{display:inline-block;margin-bottom:8px}
 .actions{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:6px}
 .note{color:var(--muted);font-size:.8rem}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;z-index:60;font-size:.85rem}
@@ -140,7 +141,18 @@ async function shrink(blob){
   c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
   return c.toDataURL('image/jpeg',.85);
 }
-async function urlToCover(url){const r=await fetch(url,{mode:'cors'});if(!r.ok)throw new Error('http '+r.status);return shrink(await r.blob())}
+async function urlToCover(url){
+  // No app Android, o plugin nativo baixa a imagem sem a restrição de CORS do navegador.
+  if(isNative()&&Capacitor.Plugins.CapacitorHttp){
+    const r=await Capacitor.Plugins.CapacitorHttp.get({url,responseType:'blob'});
+    if(r.status>=200&&r.status<300&&r.data){
+      const bin=atob(r.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+      return shrink(new Blob([u],{type:(r.headers&&(r.headers['Content-Type']||r.headers['content-type']))||'image/jpeg'}));
+    }
+  }
+  try{const r=await fetch(url,{mode:'cors'});if(!r.ok)throw new Error('http '+r.status);return await shrink(await r.blob())}
+  catch(e){return url} // no navegador: usa o endereço da imagem direto
+}
 
 /* ---- busca RAWG ---- */
 async function rawgSearch(q){
@@ -230,9 +242,9 @@ function toHsl([r,g,b]){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.mi
 async function makeStory(g){
   try{await document.fonts.load('700 80px "Space Grotesk"')}catch(e){}
   const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  let img=null;if(g.cover){img=new Image();img.src=g.cover;await img.decode()}
+  let img=null;if(g.cover){try{img=new Image();if(!g.cover.startsWith('data:'))img.crossOrigin='anonymous';img.src=g.cover;await img.decode()}catch(e){img=null}}
   let h=hue(g.title),s=.35;
-  if(img){const [hh,ss]=toHsl(domColor(img));h=hh;s=Math.min(.75,Math.max(.25,ss))}
+  if(img){try{const [hh,ss]=toHsl(domColor(img));h=hh;s=Math.min(.75,Math.max(.25,ss))}catch(e){img=null}}
   const gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,`hsl(${h} ${s*100}% 20%)`);gr.addColorStop(1,`hsl(${h} ${s*100}% 7%)`);
   x.fillStyle=gr;x.fillRect(0,0,W,H);
   const cw=720,ch=960,cx=(W-cw)/2,cy=300;
